@@ -1,4 +1,10 @@
+import os
 import sys
+
+#TLS key logging is a debugging feature HSDSync never uses. Some security software sets SSLKEYLOGFILE machine wide
+#to a path Python cannot open, which breaks every HTTPS connection (and the import of requests 2.32.0 to 2.32.4).
+#Must run before the imports below, as they import requests.
+os.environ.pop("SSLKEYLOGFILE", None)
 
 import Services.loggingService as loggingService
 from Services.versionManager import isCurrentVersionUpToDate
