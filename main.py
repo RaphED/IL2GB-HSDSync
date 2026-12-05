@@ -38,9 +38,17 @@ if __name__ == "__main__":
     #INITIALISE LOGS
     loggingService.initialise_logger(debug_mode=debug_mode)
 
+    #Check if an update has to be launched
+    needs_update = force_update
+    if not no_update and not force_update:
+        try:
+            needs_update = not isCurrentVersionUpToDate(prerelease = update_withPrerelease)
+        except Exception as e:
+            #GitHub unreachable, down or rate limited: start anyway, the update will be proposed at a next launch
+            loggingService.warning(f"Cannot check for updates: {e}")
+
     try:
-        #Check if an update has to be launched
-        if not no_update and not isCurrentVersionUpToDate(prerelease = update_withPrerelease) or force_update:
+        if needs_update:
             updateService.downloadAndRunUpdater(prerelease = update_withPrerelease)
         #UPDATER MODE
         elif updater_mode:
