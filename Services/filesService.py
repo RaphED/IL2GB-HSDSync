@@ -40,7 +40,7 @@ def downloadFile(url, expectedMD5 = None, prefix_with_uuid=False, destination_fi
     if not os.path.exists(tempDir):
         os.makedirs(tempDir)
     
-    response = requests.get(url, stream=True)
+    response = requests.get(url, stream=True, timeout=(10, 60))
     response.raise_for_status()  # Raise an exception for HTTP errors
     
     file_name = os.path.basename(url)

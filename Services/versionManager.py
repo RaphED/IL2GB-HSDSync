@@ -12,7 +12,7 @@ def getCurrentVersion():
     return currentVersion
 
 def getReleases():
-    response = requests.get(f"{GITHUB_REPO_URL}/releases")
+    response = requests.get(f"{GITHUB_REPO_URL}/releases", timeout=(10, 60))
     if response.status_code == 200:
         return response.json()
     else:
