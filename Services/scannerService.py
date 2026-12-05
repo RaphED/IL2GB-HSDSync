@@ -179,6 +179,9 @@ def scanSkins():
             if skin.game() not in installedGames:
                 scanResult.skippedSkinsPerGame.setdefault(skin.game(), []).append(skin)
                 continue
+            #with censorship on, a skin with only a Restricted variant has nothing to install (an installed copy is unregistered)
+            if skin.get_variant_regarding_censorship_configuration() is None:
+                continue
             scanResult.subscribedSkins.append(skin)
     
     #then check if we can find the remote skin matching with the local skin
