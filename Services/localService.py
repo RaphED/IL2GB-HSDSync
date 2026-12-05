@@ -186,6 +186,7 @@ def getCustomPhotosListFromPath(path):
 def getAndGenerateCustomPhotosCatalogFromPath(parentPath, catalogName):
     catalogPath = os.path.join(parentPath, catalogName)
     cockpitNotesList = getCustomPhotosListFromPath(catalogPath)
+    save_file_md5_cache()
     generateCockpitNotesCatalogFileName = f"{catalogName}CustomPhotosManifest.json"
     fullFilePath = os.path.join(parentPath, generateCockpitNotesCatalogFileName)
     with open(fullFilePath, 'w') as f:
@@ -247,14 +248,18 @@ def manage_file_md5(file_path, json_file=file_hashes_name):
     # Si le fichier n'existe pas dans le cache ou si les métadonnées sont différentes
     full_md5 = calculate_full_md5(file_path)
     
-    # Mettre à jour le cache
+    # Mettre à jour le cache (saved once the scan is over, by save_file_md5_cache)
     manage_file_md5.json_data[file_path] = {
         'metadata_hash': metadata_hash,
         'full_md5': full_md5
     }
-    
-    # Sauvegarder dans le fichier JSON
-    with open(json_file, 'w') as f:
-        json.dump(manage_file_md5.json_data, f, indent=4)
-    
+    manage_file_md5.changed = True
+
     return full_md5
+
+def save_file_md5_cache(json_file=file_hashes_name):
+    """Writes the hashes cache if it changed: once per scan, not per file (rewriting it for each new file made a first scan quadratic)"""
+    if getattr(manage_file_md5, "changed", False):
+        with open(json_file, 'w') as f:
+            json.dump(manage_file_md5.json_data, f, indent=4)
+        manage_file_md5.changed = False
