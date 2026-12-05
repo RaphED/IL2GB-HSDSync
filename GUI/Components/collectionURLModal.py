@@ -7,6 +7,7 @@ import threading
 from Services.subscriptionsService import importNewCollection
 from Services.filesService import getRessourcePath
 from GUI.customTheme import apply_titlebar_color
+from GUI.Components.entryContextMenu import add_context_menu
 
 
 class CollectionURLDialog:
@@ -48,6 +49,7 @@ class CollectionURLDialog:
         self.url_entry = ttk.Entry(main_frame, width=50)
         self.url_entry.grid(row=1, column=0, columnspan=2, sticky=(tk.W, tk.E), pady=(0, 10))
         self.url_entry.bind('<Return>', lambda e: self.validate_url())
+        add_context_menu(self.url_entry)
         
         # Frame for buttons
         button_frame = ttk.Frame(main_frame)
