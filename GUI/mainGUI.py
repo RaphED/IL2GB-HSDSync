@@ -175,9 +175,16 @@ class MainGUI:
             return
         
         self.lock_components_actions()
-        SynchronizerService.updateAll(self.currentScanResult)
-        self.currentScanResult = None #the current scan is no more relevant
-        self.unlock_components_actions()
+        try:
+            SynchronizerService.updateAll(self.currentScanResult)
+        except Exception as e:
+            loggingService.error(e)
+            MessageBrocker.emitConsoleMessage("<red>SYNC ERROR (see log file for further details)</red>")
+            MessageBrocker.emitProgress(0)
+        finally:
+            #the current scan is no more relevant, even after a partial sync
+            self.currentScanResult = None
+            self.unlock_components_actions()
 
     def start_synchronization_async(self):
         threading.Thread(target=self.start_synchronization).start()
