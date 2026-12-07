@@ -312,9 +312,13 @@ def scanAll():
     MessageBrocker.emitConsoleMessage("SCAN BEGINS...")
     MessageBrocker.emitProgress(0) #TEMP PROGRESS
     
-    scanResult = scanSkins()
-    if customPhotoSyncIsActive():
-        scanCustomPhotos(scanResult)
+    try:
+        scanResult = scanSkins()
+        if customPhotoSyncIsActive():
+            scanCustomPhotos(scanResult)
+    finally:
+        #also keeps the hashes computed before an error
+        localService.save_file_md5_cache()
     MessageBrocker.emitProgress(1.0) #TEMP PROGRESS
     MessageBrocker.emitConsoleMessage("SCAN FINISHED")
     return scanResult
