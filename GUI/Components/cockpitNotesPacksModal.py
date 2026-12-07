@@ -6,6 +6,7 @@ from Services.remoteService import getRemoteCockpitNotesPacksCatalog, RemoteCock
 from Services.configurationService import getCockpitNotesPacks
 from Services.filesService import getRessourcePath
 from GUI.customTheme import apply_titlebar_color
+from GUI.Components.entryContextMenu import add_context_menu
 
 
 class CockpitNotesPacksDialog:
@@ -53,6 +54,7 @@ class CockpitNotesPacksDialog:
         self.filter_entry = ttk.Entry(filter_frame, width=50)
         self.filter_entry.pack(side=tk.LEFT, fill=tk.X, expand=True)
         self.filter_entry.bind('<KeyRelease>', lambda e: self.populate_catalog_tree())
+        add_context_menu(self.filter_entry)
 
         catalog_frame = ttk.Frame(main_frame)
         catalog_frame.grid(row=2, column=0, sticky=(tk.W, tk.E, tk.N, tk.S), pady=(0, 5))

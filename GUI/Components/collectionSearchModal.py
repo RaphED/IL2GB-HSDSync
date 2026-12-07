@@ -8,6 +8,7 @@ from GUI.Components.clickableIcon import CliquableIcon
 import Services.subscriptionsService as SubscriptionsService
 from Services.filesService import getIconPath, getRessourcePath
 from GUI.customTheme import apply_titlebar_color
+from GUI.Components.entryContextMenu import add_context_menu
 
 
 class CollectionURLDialog:
@@ -56,6 +57,7 @@ class CollectionURLDialog:
         self.filter_entry = ttk.Entry(filter_frame, width=50)
         self.filter_entry.pack(side=tk.LEFT, fill=tk.X, expand=True)
         self.filter_entry.bind('<KeyRelease>', lambda e: self.apply_filter())
+        add_context_menu(self.filter_entry)
         
         # Treeview for collections
         tree_frame = ttk.Frame(main_frame)
