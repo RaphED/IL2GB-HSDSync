@@ -168,18 +168,18 @@ def scanSkins():
     #load all subscriptions and merge all skins in one list
     installedGames = getInstalledGames()
     subscribedCollectionList = getAllSubcriptions()
-    skins_ids = []
+    skins_ids = set()
     for collection in subscribedCollectionList:
         if not collection.active:
             loggingService.info(f"Unactive subscribed collection : {collection.name}")
-            continue    
-        
+            continue
+
         loggingService.info(f"Subscribed collection : {collection.name}")
         for skin in collection.skins:
             #do not load the same skin twice
             if skin.id() in skins_ids:
                 continue
-            skins_ids.append(skin.id())
+            skins_ids.add(skin.id())
             #skins of a game that is not installed cannot be synchronized
             if skin.game() not in installedGames:
                 scanResult.skippedSkinsPerGame.setdefault(skin.game(), []).append(skin)
@@ -196,62 +196,28 @@ def scanSkins():
     scanResult.missingSkins = list[remoteService.RemoteSkin]()
     scanResult.toBeUpdatedSkins = list[remoteService.RemoteSkin]()
 
+    #a skin is identified by its game, aircraft and name: look skins up by that key instead of comparing every pair
+    localSkinsByKey = dict[tuple[str, str, str], localService.LocalSkin]()
+    for localSkin in scanResult.previouslyInstalledSkins:
+        #first one wins when two local skins share a key (e.g. "x.dds" and "x&1.dds"), as before
+        localSkinsByKey.setdefault((localSkin.game, localSkin.game_asset_code, localSkin.name), localSkin)
+
     for remoteSkin in scanResult.subscribedSkins:
-        foundLocalSkin = None
-        for localSkin in scanResult.previouslyInstalledSkins:
-            #not the same game or A/C, no match
-            if remoteSkin.game() != localSkin.game or remoteSkin.game_asset_code() != localSkin.game_asset_code:
-                continue
-            
-            #not the same skin name, no match
-            if remoteSkin.name() != localSkin.name:
-                continue
-            
-            #there is a match !
-            foundLocalSkin = localSkin
-                            
-            #the skins is already there. Up to date ? 
-            skinAsToBeUpdated = False
-
-            for dds_file in remoteSkin.dds_files():
-                #search the corresponding local file and if any difference is identified, then mark the skin as to be updated
-                matching_local_file = None
-                for local_dds_file in localSkin.dds_files:
-                    if local_dds_file.fileName == dds_file.destination_name:
-                        matching_local_file = local_dds_file
-                        break
-                
-                if matching_local_file is None:
-                    skinAsToBeUpdated = True
-                    break
-                
-                if matching_local_file.fileMd5 != dds_file.md5:
-                    skinAsToBeUpdated = True
-                    break
-            
-            #if any modification has to be made, put the skin in the list to be updated
-            if skinAsToBeUpdated:
-                scanResult.toBeUpdatedSkins.append(remoteSkin)
-
-            #and then no need to pursue the research as if we are there, we have found a match
-            break
-        
-        if not foundLocalSkin:
+        localSkin = localSkinsByKey.get((remoteSkin.game(), remoteSkin.game_asset_code(), remoteSkin.name()))
+        if localSkin is None:
             scanResult.missingSkins.append(remoteSkin)
+            continue
+
+        #the skin is already there: to be updated if any remote file is missing locally or differs
+        localMd5s = {local_dds_file.fileName: local_dds_file.fileMd5 for local_dds_file in localSkin.dds_files}
+        if any(dds_file.destination_name not in localMd5s or localMd5s[dds_file.destination_name] != dds_file.md5 for dds_file in remoteSkin.dds_files()):
+            scanResult.toBeUpdatedSkins.append(remoteSkin)
 
     #Then list all local skins not present in the remote skins
+    #TODO: Manage orphans skins
+    subscribedKeys = {(remoteSkin.game(), remoteSkin.game_asset_code(), remoteSkin.name()) for remoteSkin in scanResult.subscribedSkins}
     for localSkin in scanResult.previouslyInstalledSkins:
-        foundRemoteSkin = None
-
-        for remoteSkin in scanResult.subscribedSkins:
-            if remoteSkin.game() == localSkin.game and remoteSkin.game_asset_code() == localSkin.game_asset_code: #prefiltering to optimize search
-                #TODO: Manage orphans skins
-                if remoteSkin.name() == localSkin.name:
-                    foundRemoteSkin = remoteSkin
-                    break
-
-        #the skin cannot be found
-        if foundRemoteSkin is None:
+        if (localSkin.game, localSkin.game_asset_code, localSkin.name) not in subscribedKeys:
             scanResult.toBeRemovedSkins.append(localSkin)
 
     loggingService.info("END SCAN")
