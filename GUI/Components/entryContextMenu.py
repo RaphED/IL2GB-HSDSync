@@ -10,17 +10,18 @@ def add_context_menu(entry):
                    activebackground=HSDDarkTheme.ACCENT_PRIMARY, activeforeground=HSDDarkTheme.FG_PRIMARY,
                    disabledforeground=HSDDarkTheme.FG_DISABLED)
 
-    def edit(virtual_event):
+    def edit(virtual_event, changes_text=True):
         entry.event_generate(virtual_event)
         # lets boxes that react to typing (e.g. the search filter) see the change
-        entry.event_generate("<KeyRelease>")
+        if changes_text:
+            entry.event_generate("<KeyRelease>")
 
     def select_all():
         entry.select_range(0, tk.END)
         entry.icursor(tk.END)
 
     menu.add_command(label="Cut", command=lambda: edit("<<Cut>>"))
-    menu.add_command(label="Copy", command=lambda: edit("<<Copy>>"))
+    menu.add_command(label="Copy", command=lambda: edit("<<Copy>>", changes_text=False))
     menu.add_command(label="Paste", command=lambda: edit("<<Paste>>"))
     menu.add_separator()
     menu.add_command(label="Select all", command=select_all)
