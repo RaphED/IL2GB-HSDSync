@@ -2,7 +2,7 @@ import requests
 import json
 
 from Services.configurationService import getConf
-from Services.filesService import downloadFile
+from Services.filesService import downloadFile, REQUEST_TIMEOUT
 from Services.messageBrocker import MessageBrocker
 
 main_api_URL = "https://hsd-online.net/api"
@@ -93,7 +93,7 @@ class RemoteCollection:
     
 def getRemoteCollectionsCatalog() -> list[RemoteCollection]:
     try:
-        response = requests.get(collections_catalog_URL, timeout=(10, 60))
+        response = requests.get(collections_catalog_URL, timeout=REQUEST_TIMEOUT)
 
          # Check if the request was successful (status code 200)
         if response.status_code == 200:
@@ -180,7 +180,7 @@ class RemoteCockpitNotesPack:
 def getRemoteCockpitNotesPacksCatalog() -> list[RemoteCockpitNotesPack]:
     """Online (approved) packs, without their notes"""
     try:
-        response = requests.get(cockpit_notes_packs_URL, timeout=(10, 60))
+        response = requests.get(cockpit_notes_packs_URL, timeout=REQUEST_TIMEOUT)
         if response.status_code == 200:
             return [RemoteCockpitNotesPack(pack_json) for pack_json in response.json()["packs"]]
         else:
@@ -192,7 +192,7 @@ def getRemoteCockpitNotesPacksCatalog() -> list[RemoteCockpitNotesPack]:
 def getRemoteCockpitNotesPack(pack_id: int) -> RemoteCockpitNotesPack | None:
     """The pack with its notes, None if it does not exist (anymore)"""
     try:
-        response = requests.get(f"{cockpit_notes_packs_URL}/{pack_id}", timeout=(10, 60))
+        response = requests.get(f"{cockpit_notes_packs_URL}/{pack_id}", timeout=REQUEST_TIMEOUT)
         if response.status_code == 200:
             return RemoteCockpitNotesPack(response.json())
         elif response.status_code == 404:

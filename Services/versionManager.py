@@ -12,7 +12,9 @@ def getCurrentVersion():
     return currentVersion
 
 def getReleases():
-    response = requests.get(f"{GITHUB_REPO_URL}/releases", timeout=(10, 60))
+    #imported here: this file is also run on its own by the build script, without the Services package
+    from Services.filesService import REQUEST_TIMEOUT
+    response = requests.get(f"{GITHUB_REPO_URL}/releases", timeout=REQUEST_TIMEOUT)
     if response.status_code == 200:
         return response.json()
     else:
