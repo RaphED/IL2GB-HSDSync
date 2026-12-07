@@ -26,6 +26,8 @@ class ScanResult:
         self.skippedCockpitNotesPacks = list[remoteService.RemoteCockpitNotesPack]()
         #subscribed skins of games that are not installed (or whose path is not configured), not synchronized
         self.skippedSkinsPerGame = dict[str, list[remoteService.RemoteSkin]]()
+        #subscribed skins with no variant matching the censorship setting (Restricted-only skins with censorship on), not synchronized
+        self.skippedCensoredSkins = list[remoteService.RemoteSkin]()
 
     def getDiskUsageStats(self):
         return {
@@ -59,6 +61,9 @@ class ScanResult:
         for game, skippedSkins in self.skippedSkinsPerGame.items():
             reason = "invalid game folder" if isGameConfigured(game) else "game folder not configured"
             returnString += f"\n<chocolate>{len(skippedSkins)} {GAMES[game]['label']} skin(s) skipped: {reason} (see parameters)</chocolate>\n"
+
+        if len(self.skippedCensoredSkins) > 0:
+            returnString += f"\n<chocolate>{len(self.skippedCensoredSkins)} skin(s) skipped: only available with restricted symbols, and censorship is on (see parameters)</chocolate>\n"
 
         returnString += f"\nMissing skins ({bytesToString(diskSpaceStats['missingSkinsSpace'])}) :\n"
         for skin in self.missingSkins:
@@ -178,6 +183,10 @@ def scanSkins():
             #skins of a game that is not installed cannot be synchronized
             if skin.game() not in installedGames:
                 scanResult.skippedSkinsPerGame.setdefault(skin.game(), []).append(skin)
+                continue
+            #with censorship on, a skin with only a Restricted variant has nothing to install (an installed copy is unregistered)
+            if skin.get_variant_regarding_censorship_configuration() is None:
+                scanResult.skippedCensoredSkins.append(skin)
                 continue
             scanResult.subscribedSkins.append(skin)
     
