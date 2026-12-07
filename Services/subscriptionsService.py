@@ -2,7 +2,7 @@ import json
 import requests
 
 import Services.loggingService as loggingService
-from Services.filesService import fileExists
+from Services.filesService import fileExists, REQUEST_TIMEOUT
 from Services.remoteService import RemoteSkin
 from Services.messageBrocker import MessageBrocker
 
@@ -57,7 +57,7 @@ class SubscribedCollection:
             raise e
 
     def loadDataFromURL(self):
-        response = requests.get(self.collectionURL)
+        response = requests.get(self.collectionURL, timeout=REQUEST_TIMEOUT)
         if response.status_code == 200:
             raw_json_data = response.json()
             

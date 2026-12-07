@@ -7,6 +7,10 @@ import hashlib
 
 import Services.loggingService as loggingService
 
+#time limit of every web request: (seconds to connect, seconds without receiving data)
+#for a download the second one is the wait between two chunks, not the whole file
+REQUEST_TIMEOUT = (10, 60)
+
 temporaryFolder = "temp"
 
 def getTempFolderFullPath():
@@ -40,7 +44,7 @@ def downloadFile(url, expectedMD5 = None, prefix_with_uuid=False, destination_fi
     if not os.path.exists(tempDir):
         os.makedirs(tempDir)
     
-    response = requests.get(url, stream=True)
+    response = requests.get(url, stream=True, timeout=REQUEST_TIMEOUT)
     response.raise_for_status()  # Raise an exception for HTTP errors
     
     file_name = os.path.basename(url)
