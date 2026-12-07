@@ -48,7 +48,12 @@ def updateRegisteredSkins(scanResult: ScanResult) -> tuple[int, int]:
 
 def deleteUnregisteredSkins(scanResult: ScanResult):
     for skin in scanResult.toBeRemovedSkins:
-        deleteSkinFromLocal(skin)
+        #a file that cannot be deleted (read-only, opened by the game...) must not stop the sync
+        try:
+            deleteSkinFromLocal(skin)
+        except Exception as e:
+            MessageBrocker.emitConsoleMessage(f"<red>Technical error : cannot delete {skin.name}</red>")
+            loggingService.error(e)
 
 def updateSingleSkinFromRemote(remoteSkin: remoteService.RemoteSkin):
 
